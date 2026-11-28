@@ -1,0 +1,69 @@
+name: Gerar APK Estudio Stop Motion
+on:
+workflow_dispatch:
+push:
+branches: [ main ]
+jobs:
+build-apk:
+runs-on: ubuntu-latest
+steps:
+- name: Baixar codigo do repositorio
+uses: actions/checkout@v4
+- name: Configurar Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+- name: Configurar Java 17
+uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+- name: Configurar Android SDK
+uses: android-actions/setup-android@v3
+- name: Preparar pasta www com o app HTML
+run: |
+mkdir -p www
+if [ -f "www/index.html" ]; then
+echo "www/index.html encontrado."
+elif [ -f "stop-motion-studio.html" ]; then
+cp stop-motion-studio.html www/index.html
+else
+echo "Erro: coloque o arquivo HTML em www/index.html"
+exit 1
+fi
+- name: Instalar Capacitor e criar projeto Android
+run: |
+npm init -y
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "Estudio Stop Motion" "com.estudio.stopmotion" --web-dir=www
+npx cap add android
+npx cap sync android
+- name: Garantir permissoes de camera, audio e arquivos
+run: |
+MANIFEST="android/app/src/main/AndroidManifest.xml"
+python3 -c '
+path = "android/app/src/main/AndroidManifest.xml"
+with open(path, "r", encoding="utf-8") as f:
+content = f.read()
+perms = [
+"<uses-permission android:name="android.permission.CAMERA" />",
+"<uses-permission android:name="android.permission.RECORD_AUDIO" />",
+"<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />",
+"<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />",
+"<uses-permission android:name="android.permission.INTERNET" />"
+]
+for p in perms:
+if p not in content:
+content = content.replace("<application", p + "\n    <application", 1)
+with open(path, "w", encoding="utf-8") as f:
+f.write(content)
+'
+- name: Compilar APK debug
+run: |
+cd android
+./gradlew assembleDebug
+- name: Disponibilizar APK para download
+uses: actions/upload-artifact@v4
+with:
+name: Estudio-Stop-Motion-APK
+path: android/app/build/outputs/apk/debug/app-debug.apk
