@@ -1,0 +1,346 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8">
+  <title>Estúdio Stop Motion & Referência</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #181a1f;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    .opacity-track {
+      position: relative;
+      width: 32px;
+      height: 118px;
+      border-radius: 12px;
+      background: #18181b;
+      border: 3px solid #09090b;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+
+    .opacity-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: linear-gradient(to top, #84cc16, #bef264);
+      border-top: 2px solid #09090b;
+      pointer-events: none;
+    }
+
+    .zoom-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0%;
+      background: linear-gradient(to top, #0284c7, #38bdf8);
+      border-top: 2px solid #09090b;
+      pointer-events: none;
+    }
+
+    .shutter-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #f87171, #ef4444 55%, #b91c1c 100%);
+      border: 5px solid #09090b;
+      box-shadow: 0 6px 0 #09090b, 0 12px 24px rgba(239, 68, 68, 0.4);
+      transition: transform 80ms ease, filter 150ms ease;
+    }
+
+    .shutter-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      box-shadow: 0 2px 0 #09090b;
+    }
+
+    .shutter-btn:disabled {
+      filter: grayscale(0.85) brightness(0.65);
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #09090b;
+    }
+
+    .stopmotion-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    @keyframes pulseCapture {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    .capture-flash {
+      animation: pulseCapture 180ms ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#181a1f] text-slate-100 w-full h-full overflow-hidden">
+
+  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm bg-zinc-950/95 border-2 border-amber-400 text-white px-3.5 py-2.5 rounded-2xl shadow-2xl flex items-center justify-between gap-2">
+    <span id="toastMessage" class="text-xs font-semibold leading-snug"></span>
+    <button id="toastCloseBtn" type="button" class="text-[11px] font-extrabold text-amber-400 px-2 py-1 rounded-lg bg-white/10">OK</button>
+  </div>
+
+  <!-- TELA 1: IMPORTAR VÍDEO + TUTORIAL + PROJETOS SALVOS -->
+  <section id="screenImport" class="w-full h-full overflow-y-auto flex flex-col items-center p-5 bg-gradient-to-b from-[#1e222a] to-[#111318]">
+    <div class="w-full max-w-md my-auto flex flex-col gap-5 py-4">
+      <div class="w-full bg-[#232730] border-2 border-zinc-800 rounded-3xl p-6 shadow-2xl text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3">
+          <span>Estúdio Stop Motion</span>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-white leading-tight">
+          Importe seu vídeo de guia para animar
+        </h1>
+        <p class="mt-2 text-xs text-slate-300 leading-relaxed">
+          Escolha um vídeo longo ou curto da galeria ou arquivos. O vídeo fica parado no frame enquanto você posiciona o boneco e avança a cada foto.
+        </p>
+
+        <div class="mt-6 relative">
+          <button id="btnImportVideo" type="button" class="w-full py-4 px-5 rounded-2xl bg-amber-500 active:bg-amber-400 text-zinc-950 font-extrabold text-base border-2 border-zinc-950 shadow-lg flex items-center justify-center gap-2.5">
+            <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Importar um vídeo longo ou curto</span>
+          </button>
+          <input
+            id="videoFileInput"
+            type="file"
+            accept="video/*,.mp4,.mov,.webm,.m4v,.3gp"
+            aria-label="Importar um vídeo longo ou curto"
+            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+          >
+        </div>
+
+        <button id="btnOpenTutorial" type="button" class="mt-3 w-full py-3 px-4 rounded-2xl bg-zinc-800 hover:bg-zinc-750 active:scale-[0.99] text-amber-300 font-extrabold text-sm border-2 border-zinc-700 flex items-center justify-center gap-2 shadow">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Tutorial • Como usar tudo</span>
+        </button>
+
+        <div class="mt-4 text-[11px] text-slate-400 flex items-center justify-center gap-1">
+          <span>↓ Arraste para baixo para ver seus projetos salvos</span>
+        </div>
+      </div>
+
+      <div id="savedProjectsSection" class="w-full bg-[#1c2028] border-2 border-zinc-800 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-black uppercase tracking-wider text-amber-400">Seus Projetos Salvos</h2>
+          <span id="savedProjectsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-900 text-slate-300 border border-zinc-700">0 projetos</span>
+        </div>
+        <div id="savedProjectsList" class="flex flex-col gap-2.5">
+          <div class="text-center py-5 px-3 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 text-xs text-slate-400">
+            Nenhum projeto finalizado ainda. Importe um vídeo, tire suas fotos e toque em <strong class="text-emerald-400">TERMINEI</strong> para salvar aqui com a data!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DE TUTORIAL COMPLETO -->
+  <div id="tutorialModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border-2 border-amber-400/60 rounded-3xl p-4 flex flex-col gap-3 shadow-2xl max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5 shrink-0">
+        <div>
+          <h2 class="text-base font-black text-amber-400">Tutorial Completo do Estúdio</h2>
+          <p class="text-[11px] text-slate-400">Todas as funções e onde configurar cada uma</p>
+        </div>
+        <button id="btnCloseTutorial" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 text-xs font-extrabold text-white border border-zinc-700">Fechar</button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 flex flex-col gap-2.5 text-left">
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-xs font-black text-amber-300">1. Vídeo Guia Paralisado Frame a Frame</div>
+          <p class="mt-1 text-[11px] text-slate-300 leading-relaxed">
+            Ao importar um vídeo, ele fica congelado no <strong>Frame #1</strong> transparente sobre a câmera. Posicione seu boneco e aperte o botão vermelho: a foto fica salva no app e o vídeo avança para o próximo frame.
+          </p>
+          <div class="mt-1.5 text-[10px] font-bold text-cyan-300">Onde configurar: Engrenagem → "Avanço do vídeo por foto"</div>
+        </div>
+
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-xs font-black text-lime-300">2. Barrinha Verde de Transparência (+ / −)</div>
+          <p class="mt-1 text-[11px] text-slate-300 leading-relaxed">
+            No canto inferior direito, deslize o dedo para cima (<strong>+</strong>) para deixar o vídeo guia mais forte, ou para baixo (<strong>−</strong>) para deixá-lo bem transparente.
+          </p>
+        </div>
+
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-xs font-black text-amber-300">3. Legendas com IA + Botão "Escutar Áudio"</div>
+          <p class="mt-1 text-[11px] text-slate-300 leading-relaxed">
+            Toque em <strong>Legenda: DESATIVADA</strong> no topo para a IA mapear as falas de todos os personagens (ou mostrar <em>"Nada sendo falado"</em> no silêncio) destacando em verde a palavra atual. Ao ativar, o botão <strong>Escutar Áudio</strong> ao lado libera para você ouvir só o trecho daquela fala!
+          </p>
+          <div class="mt-1.5 text-[10px] font-bold text-cyan-300">Configurações: Engrenagem → "Legenda Esperta" (marca letra por letra e toca 1 segundo de áudio no Escutar Áudio) e "Ajuda Completamente Legendado" (mostra o formato da boca).</div>
+        </div>
+
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-xs font-black text-emerald-300">4. Botão TERMINEI, Corte South Park & Exportar</div>
+          <p class="mt-1 text-[11px] text-slate-300 leading-relaxed">
+            Ao clicar em <strong>TERMINEI</strong>, o vídeo guia some, seu stop motion toca com o corte rápido estilo South Park e a música acompanha exatamente até a parte que você animou. Você pode exportar em qualidade Alta, Média ou Baixa e continuar editando depois na lista da tela inicial.
+          </p>
+          <div class="mt-1.5 text-[10px] font-bold text-cyan-300">Onde configurar: Engrenagem → "Corte Estilo South Park"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AÇÃO DO PROJETO SALVO -->
+  <div id="projectActionModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-zinc-900 border-2 border-zinc-700 rounded-3xl p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+        <div class="min-w-0">
+          <h3 id="modalProjectTitle" class="text-sm font-black text-white truncate">Projeto Stop Motion</h3>
+          <p id="modalProjectMeta" class="text-[11px] text-amber-300">Data: --/--/---- • 0 fotos</p>
+        </div>
+        <button id="btnCloseProjectModal" type="button" class="px-2.5 py-1 rounded-xl bg-zinc-800 text-xs font-bold text-white">Fechar</button>
+      </div>
+
+      <img id="modalProjectThumb" alt="Capa do projeto" class="w-full h-40 object-contain bg-black rounded-2xl border border-zinc-800">
+
+      <div class="grid grid-cols-1 gap-2">
+        <button id="btnWatchSavedProject" type="button" class="w-full py-3 px-4 rounded-2xl bg-emerald-500 text-zinc-950 font-black text-sm flex items-center justify-center gap-2 shadow">
+          <span>▶ Ver Vídeo Pronto</span>
+        </button>
+        <button id="btnEditSavedProject" type="button" class="w-full py-3 px-4 rounded-2xl bg-amber-500 text-zinc-950 font-black text-sm flex items-center justify-center gap-2 border-2 border-zinc-950 shadow">
+          <span>✎ Editar / Adicionar Mais Cenas</span>
+        </button>
+        <button id="btnDeleteSavedProject" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold text-xs">
+          Excluir Projeto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 2: ESTÚDIO EM TELA ÚNICA -->
+  <section id="screenStudio" class="hidden w-full h-full flex-col justify-between bg-gradient-to-b from-[#646b78] to-[#525864]">
+
+    <header class="w-full bg-gradient-to-b from-[#6b7280] to-[#5b6270] border-b-2 border-zinc-950 px-2 py-2 flex items-center justify-between gap-1.5 shrink-0 z-20 shadow-md">
+      <button id="btnToggleSettings" type="button" aria-label="Configurações" class="w-10 h-10 rounded-2xl bg-gradient-to-b from-zinc-200 to-zinc-400 active:scale-95 border-2 border-zinc-950 flex items-center justify-center text-zinc-950 shrink-0 shadow">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+
+      <div class="flex-1 min-w-0 flex items-stretch gap-1">
+        <div class="flex-1 min-w-0 flex flex-col items-center">
+          <button id="btnToggleSubtitle" type="button" class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-t-lg bg-zinc-950 text-amber-400 border-x-2 border-t-2 border-zinc-950 flex items-center gap-1 shadow">
+            <span>Legenda:</span>
+            <span id="subtitleStateLabel" class="text-rose-400">DESATIVADA</span>
+          </button>
+          <div id="subtitleBox" class="w-full bg-gradient-to-b from-[#fbbf24] to-[#d97706] border-2 border-zinc-950 rounded-xl px-2 py-1 shadow-md min-h-[44px] flex flex-col items-center justify-center text-center opacity-55 transition-opacity">
+            <div id="subtitleText" class="text-[10px] sm:text-[11px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.98)] leading-tight line-clamp-2">
+              Toque acima para ativar legenda
+            </div>
+            <div id="mouthTipBox" class="hidden mt-0.5 w-full bg-zinc-950/90 text-lime-300 border border-lime-400/50 rounded px-1.5 py-0.5 text-[9px] font-bold leading-tight">
+              Boca: --
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="btnListenAudioSnippet"
+          type="button"
+          disabled
+          title="Ligue as legendas para liberar o áudio da fala"
+          class="px-2 py-1 rounded-xl bg-sky-500 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:border-zinc-700 text-zinc-950 border-2 border-zinc-950 font-black text-[9px] leading-tight flex flex-col items-center justify-center shrink-0 shadow active:scale-95 transition-colors"
+        >
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span>Escutar</span>
+          <span>Áudio</span>
+        </button>
+      </div>
+
+      <button id="btnFinishStopMotion" type="button" class="px-2.5 py-2.5 rounded-2xl bg-gradient-to-b from-[#4ade80] to-[#16a34a] active:scale-95 border-2 border-zinc-950 text-zinc-950 font-black text-[11px] sm:text-xs tracking-wide shrink-0 shadow">
+        TERMINEI
+      </button>
+    </header>
+
+    <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-zinc-900 border-2 border-zinc-700 rounded-3xl p-4 flex flex-col gap-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-400">Configurações do Estúdio</h2>
+          <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-xl bg-zinc-800 text-xs font-bold text-white">Fechar</button>
+        </div>
+
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-2.5 flex flex-col gap-2">
+          <span class="text-[11px] font-extrabold uppercase text-amber-300">Recursos da Legenda</span>
+
+          <label class="flex items-center justify-between gap-2 bg-zinc-900 px-3 py-2 rounded-xl border border-zinc-800 cursor-pointer">
+            <div>
+              <div class="text-xs font-extrabold text-white">Legenda Esperta</div>
+              <div class="text-[10px] text-slate-400">Marca em verde cada letra que o personagem fala</div>
+            </div>
+            <input id="chkSmartSubtitle" type="checkbox" class="w-5 h-5 accent-lime-400 rounded">
+          </label>
+
+          <label class="flex items-center justify-between gap-2 bg-zinc-900 px-3 py-2 rounded-xl border border-zinc-800 cursor-pointer">
+            <div>
+              <div class="text-xs font-extrabold text-white">Ajuda Completamente Legendado</div>
+              <div class="text-[10px] text-slate-400">Mostra embaixo qual formato de boca usar na letra</div>
+            </div>
+            <input id="chkMouthGuide" type="checkbox" class="w-5 h-5 accent-lime-400 rounded">
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Câmera / Prancheta</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnToggleCamera" type="button" class="py-2 px-2.5 rounded-xl bg-amber-500 text-zinc-950 font-extrabold text-xs">
+              Ligar Câmera
+            </button>
+            <button id="btnPickImageForFrame" type="button" class="py-2 px-2.5 rounded-xl bg-zinc-800 text-white font-bold text-xs border border-zinc-700">
+              Usar Foto/Desenho
+            </button>
+          </div>
+          <input id="photoUploadFallback" type="file" accept="image/*" class="hidden">
+        </div>
+
+        <div>
+          <label for="stepRateSelect" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Avanço do vídeo por foto</label>
+          <select id="stepRateSelect" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="1" selected>1 frame por foto (1º, 2º, 3º, 4º...)</option>
+            <option value="2">2 frames por foto</option>
+            <option value="3">3 frames por foto</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="southParkCutSelect" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Corte Estilo South Park</label>
+          <select id="southParkCutSelect" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="subtle" selected>Sutil (Quase imperceptível)</option>
+            <option value="snappy">Picotado Clássico South Park</option>
+            <option value="light">Mínimo</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnUndoLastPhoto" type="button" class="py-2 px-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold tex
