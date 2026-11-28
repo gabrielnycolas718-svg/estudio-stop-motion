@@ -1,8 +1,8 @@
 name: Gerar APK Estudio Stop Motion
 on:
-workflow_dispatch:
 push:
 branches: [ main ]
+workflow_dispatch:
 jobs:
 build-apk:
 runs-on: ubuntu-latest
@@ -12,26 +12,15 @@ uses: actions/checkout@v4
 - name: Configurar Node.js
 uses: actions/setup-node@v4
 with:
-node-version: '20'
+node-version: 20
 - name: Configurar Java 17
 uses: actions/setup-java@v4
 with:
-distribution: 'temurin'
-java-version: '17'
+distribution: temurin
+java-version: 17
 - name: Configurar Android SDK
 uses: android-actions/setup-android@v3
-- name: Preparar pasta www com o app HTML
-run: |
-mkdir -p www
-if [ -f "www/index.html" ]; then
-echo "www/index.html encontrado."
-elif [ -f "stop-motion-studio.html" ]; then
-cp stop-motion-studio.html www/index.html
-else
-echo "Erro: coloque o arquivo HTML em www/index.html"
-exit 1
-fi
-- name: Instalar Capacitor e criar projeto Android
+- name: Instalar Capacitor e preparar projeto Android
 run: |
 npm init -y
 npm install @capacitor/core @capacitor/cli @capacitor/android
@@ -40,7 +29,6 @@ npx cap add android
 npx cap sync android
 - name: Garantir permissoes de camera, audio e arquivos
 run: |
-MANIFEST="android/app/src/main/AndroidManifest.xml"
 python3 -c '
 path = "android/app/src/main/AndroidManifest.xml"
 with open(path, "r", encoding="utf-8") as f:
