@@ -10,7 +10,17 @@ build-apk:
 runs-on: ubuntu-latest
 steps:
 - name: Checkout repository
+... existing code ...
+jobs:
+build-android-apk:
+runs-on: ubuntu-latest
+steps:
+- name: Check out repository
 uses: actions/checkout@v4
+with:
+fetch-depth: 1
+- name: Set up Node.js environment
+... existing code ...
 - name: Setup Node.js
 uses: actions/setup-node@v4
 with:
